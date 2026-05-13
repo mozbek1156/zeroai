@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZeraAI — Perakendede Sıfır İsraf Çağı</title>
+<meta name="description" content="ZeraAI: A101 mağazalarında SKT takibini otomatikleştiren, gıda israfını azaltan ve fire kayıplarını önleyen yapay zeka destekli mobil platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050a10;--surface:#0c1220;--card:#111827;--border:rgba(255,255,255,.08);
+  --text:#f1f5f9;--muted:#94a3b8;--accent:#22d3ee;--accent2:#818cf8;
+  --green:#34d399;--red:#f87171;--orange:#fb923c;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+
+/* ANIMATED BG */
+.bg-glow{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.bg-glow::before,.bg-glow::after{content:'';position:absolute;border-radius:50%;filter:blur(120px);opacity:.15}
+.bg-glow::before{width:600px;height:600px;background:var(--accent);top:-200px;left:-100px;animation:float 15s ease-in-out infinite}
+.bg-glow::after{width:500px;height:500px;background:var(--accent2);bottom:-200px;right:-100px;animation:float 18s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(80px,60px)}}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;backdrop-filter:blur(20px);background:rgba(5,10,16,.7);border-bottom:1px solid var(--border);padding:0 32px}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-size:1.3rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.logo span{font-weight:400;opacity:.7}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;transition:color .3s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{padding:8px 20px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#050a10;font-weight:700;font-size:.82rem;text-decoration:none;transition:transform .2s,box-shadow .3s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,211,238,.3)}
+
+/* HERO */
+.hero{position:relative;z-index:1;padding:160px 32px 100px;text-align:center}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 18px;border-radius:100px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.2);font-size:.78rem;color:var(--accent);font-weight:600;margin-bottom:28px;letter-spacing:.5px}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.1;margin-bottom:20px;background:linear-gradient(135deg,#fff 30%,var(--accent) 70%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .subtitle{font-size:clamp(.95rem,2vw,1.15rem);color:var(--muted);max-width:580px;margin:0 auto 40px;line-height:1.8}
+.hero-stats{display:flex;justify-content:center;gap:48px;flex-wrap:wrap;margin-top:48px}
+.stat{text-align:center}
+.stat-num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* SECTIONS */
+section{position:relative;z-index:1;padding:80px 32px}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-label{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.section-title{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin-bottom:16px;line-height:1.2}
+.section-desc{color:var(--muted);max-width:560px;font-size:.95rem;margin-bottom:48px}
+
+/* PROBLEM */
+.problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.problem-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;transition:transform .3s,border-color .3s}
+.problem-card:hover{transform:translateY(-4px);border-color:rgba(248,113,113,.3)}
+.problem-card .icon{font-size:2rem;margin-bottom:14px}
+.problem-card h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.problem-card p{font-size:.85rem;color:var(--muted)}
+.problem-card .stat-highlight{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:8px;background:rgba(248,113,113,.1);color:var(--red);font-size:.8rem;font-weight:700}
+
+/* MODULES */
+.modules-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.module-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.module-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.3)}
+.module-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity .3s}
+.module-card:hover::before{opacity:1}
+.module-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(34,211,238,.15),rgba(129,140,248,.15));color:var(--accent);font-weight:800;font-size:.9rem;margin-bottom:16px}
+.module-card h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.module-card p{font-size:.85rem;color:var(--muted);margin-bottom:16px}
+.module-tags{display:flex;gap:8px;flex-wrap:wrap}
+.mtag{padding:4px 10px;border-radius:6px;font-size:.72rem;font-weight:600;background:rgba(34,211,238,.08);color:var(--accent);border:1px solid rgba(34,211,238,.15)}
+
+/* FLOW */
+.flow-container{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:48px}
+.flow-step{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 24px;text-align:center;min-width:140px}
+.flow-step .icon{font-size:1.5rem;margin-bottom:6px}
+.flow-step h4{font-size:.82rem;font-weight:700}
+.flow-step p{font-size:.72rem;color:var(--muted)}
+.flow-arrow{color:var(--accent);font-size:1.2rem;font-weight:700}
+
+/* WHY */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.why-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;text-align:center;transition:transform .3s}
+.why-card:hover{transform:translateY(-4px)}
+.why-card .icon{font-size:2.2rem;margin-bottom:14px}
+.why-card h3{font-size:.95rem;font-weight:700;margin-bottom:8px}
+.why-card p{font-size:.82rem;color:var(--muted)}
+
+/* CTA */
+.cta-section{text-align:center;padding:100px 32px}
+.cta-box{max-width:700px;margin:0 auto;background:linear-gradient(135deg,rgba(34,211,238,.06),rgba(129,140,248,.06));border:1px solid rgba(34,211,238,.2);border-radius:24px;padding:60px 40px}
+.cta-box h2{font-size:1.8rem;font-weight:800;margin-bottom:12px}
+.cta-box p{color:var(--muted);margin-bottom:32px;font-size:.95rem}
+.cta-btn{display:inline-block;padding:14px 40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#050a10;font-weight:800;font-size:1rem;text-decoration:none;transition:transform .2s,box-shadow .3s}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(34,211,238,.3)}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:40px 32px;text-align:center}
+footer p{font-size:.8rem;color:var(--muted)}
+
+@media(max-width:768px){
+  .problem-grid,.modules-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .flow-container{flex-direction:column}
+  .flow-arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Zera<span>AI</span></div>
+    <ul class="nav-links">
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#solution">Çözüm</a></li>
+      <li><a href="#modules">Modüller</a></li>
+      <li><a href="#why">Neden Biz</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">İletişim</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge"><span class="dot"></span>A101 Girişim 101 — 2026</div>
+  <h1>Perakendede Sıfır İsraf Çağı</h1>
+  <p class="subtitle">Mağazalardaki SKT takibini otomatikleştiren, raf rotasyonunu akıllandıran ve fire kayıplarını ölçülebilir şekilde önleyen yapay zeka destekli mobil platform.</p>
+  
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">13.500+</div><div class="stat-label">Hedef Mağaza</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Çekirdek Modül</div></div>
+    <div class="stat"><div class="stat-num">%0</div><div class="stat-label">KVKK Riski</div></div>
+    <div class="stat"><div class="stat-num">4 Hafta</div><div class="stat-label">PoC Süresi</div></div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="section-inner">
+    <div class="section-label">Problem</div>
+    <div class="section-title">Her Gün Binlerce TL Ürün Çöpe Gidiyor</div>
+    <div class="section-desc">A101'in 13.500 mağazasında SKT takibi tamamen manuel. Personel yoğunluğu ve teknolojik destek eksikliği yüzünden raf rotasyonu yapılamıyor, iade süreleri kaçırılıyor.</div>
+    
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">📋</div>
+        <h3>Manuel SKT Kontrolü</h3>
+        <p>Tüm mağazalarda son kullanma tarihi takibi kâğıt-kalem ile yapılıyor. İnsan hatası kaçınılmaz.</p>
+        <div class="stat-highlight">Yüksek Fire Oranı</div>
+      </div>
+      <div class="problem-card">
+        <div class="icon">🔄</div>
+        <h3>FEFO/FIFO İhlali</h3>
+        <p>Yeni ürünler öne, eski ürünler arkaya konuyor. Eski ürünler raftayken tarihi geçiyor.</p>
+        <div class="stat-highlight">Sistematik Kayıp</div>
+      </div>
+      <div class="problem-card">
+        <div class="icon">💸</div>
+        <h3>Kaçırılan İade Süreleri</h3>
+        <p>Tedarikçiye iade hakkı olan ürünler, takip edilemediği için çöpe gidiyor. A101'in cebinden para çıkıyor.</p>
+        <div class="stat-highlight">Kurtarılabilir Gelir</div>
+      </div>
+      <div class="problem-card">
+        <div class="icon">👤</div>
+        <h3>Tek Kişilik Operasyon</h3>
+        <p>Bir çalışan aynı anda kasa, reyon, temizlik ve sevkiyat yapıyor. SKT kontrolü öncelik listesinin sonuna düşüyor.</p>
+        <div class="stat-highlight">Personel Yükü</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution" style="background:var(--surface)">
+  <div class="section-inner">
+    <div class="section-label">Çözüm</div>
+    <div class="section-title">ZeraAI Nasıl Çalışır?</div>
+    <div class="section-desc">Sıfır donanım maliyeti. Personelin cep telefonu yeterli. A101'in iç sistemlerine bağımlı değil, standalone çalışır.</div>
+
+    <div class="flow-container">
+      <div class="flow-step">
+        <div class="icon">📷</div>
+        <h4>Tara</h4>
+        <p>Barkod + OCR ile<br>SKT oku</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🗄️</div>
+        <h4>Kaydet</h4>
+        <p>Otomatik<br>dijitalleştir</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">🔔</div>
+        <h4>Uyar</h4>
+        <p>FEFO görev listesi<br>+ İade hatırlatması</p>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">
+        <div class="icon">📊</div>
+        <h4>Ölç</h4>
+        <p>Fire panosu<br>ROI kanıtı</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section id="modules">
+  <div class="section-inner">
+    <div class="section-label">Modüller</div>
+    <div class="section-title">4 Çekirdek Modül</div>
+    <div class="section-desc">Her biri bağımsız değer üretir, birlikte kullanıldığında etki katlanır.</div>
+
+    <div class="modules-grid">
+      <div class="module-card">
+        <div class="module-num">01</div>
+        <h3>📷 Akıllı SKT Tarama</h3>
+        <p>Koli açılırken veya raflama sırasında personel telefon kamerasıyla barkodu okutur. OCR ile SKT saniyede dijitalleşir. Tüm sistemin veri motoru.</p>
+        <div class="module-tags">
+          <span class="mtag">OCR / Barkod</span>
+          <span class="mtag">Scandit SDK</span>
+          <span class="mtag">Offline-First</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">02</div>
+        <h3>🔄 FEFO Raf Asistanı</h3>
+        <p>M1'den gelen veriyle raflardaki ürünlerin yaş haritası çıkarılır. Yeni lot geldiğinde "Eskiyi öne al" görevi düşer. Kamera yok, sadece akıllı checklist.</p>
+        <div class="module-tags">
+          <span class="mtag">Görev Listesi</span>
+          <span class="mtag">Otomatik Sıralama</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">03</div>
+        <h3>⏱️ İade & Fırsat Motoru</h3>
+        <p>SKT'sine 7 gün kalan ürünleri tespit eder, müdüre WhatsApp/uygulama bildirimi gönderir: "İade sürecini başlat". Fiyat değiştirmez, parayı kurtarır.</p>
+        <div class="module-tags">
+          <span class="mtag">WhatsApp API</span>
+          <span class="mtag">Otomatik Uyarı</span>
+          <span class="mtag">En Yüksek ROI</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-num">04</div>
+        <h3>📊 Fire & İsraf Panosu</h3>
+        <p>Tüm modüllerin ürettiği veriyi görselleştirir. "Bu ay X TL kurtarıldı, Y ürün fire edildi" grafiklerini sunar. Jüri sunumunun en güçlü silahı.</p>
+        <div class="module-tags">
+          <span class="mtag">Dashboard</span>
+          <span class="mtag">ROI Kanıtı</span>
+          <span class="mtag">Minimum Risk</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY -->
+<section id="why" style="background:var(--surface)">
+  <div class="section-inner">
+    <div class="section-label">Neden ZeraAI</div>
+    <div class="section-title">Fark Yaratan 6 Özellik</div>
+    <div class="section-desc">Kasa sistemlerine dokunmadan, KVKK riski barındırmadan, sıfır donanım maliyetiyle çalışır.</div>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="icon">🔒</div>
+        <h3>KVKK Güvenli</h3>
+        <p>Yalnızca ürün verisi işlenir. Müşteri ve çalışan verisi sıfır. Hukuki risk yok.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">📱</div>
+        <h3>Sıfır Donanım</h3>
+        <p>Personelin cep telefonu yeterli. Kamera, sensör veya ek cihaz gerekmez.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">⚡</div>
+        <h3>Standalone</h3>
+        <p>A101 ERP'sine bağımlı değil. Kendi lightweight DB'sinde çalışır. Entegrasyon olursa güçlenir.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">💰</div>
+        <h3>Anında ROI</h3>
+        <p>"Bu ay 47 ürün kurtarıldı = 12.300 TL" — İlk haftadan ölçülebilir finansal getiri.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">🚀</div>
+        <h3>4 Hafta PoC</h3>
+        <p>2 hafta geliştirme, 1 hafta pilot, 1 hafta ölçüm. Hızlı sonuç alınır.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon">🌱</div>
+        <h3>Sürdürülebilirlik</h3>
+        <p>Gıda israfını azaltır. BM SDG 12.3 hedefiyle uyumlu. ESG raporlamasına katkı.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" class="cta-section">
+  <div class="cta-box">
+    <h2>Sıfır İsraf Çağını Başlatalım</h2>
+    <p>ZeraAI, A101 Girişim 101 programı kapsamında geliştirilmektedir.<br>İş birliği ve demo için bize ulaşın.</p>
+    <a href="mailto:zeraai.contact@gmail.com" class="cta-btn">İletişime Geç →</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 ZeraAI — Perakendede Sıfır İsraf Çağı. Tüm hakları saklıdır.</p>
+</footer>
+
+</body>
+</html>
